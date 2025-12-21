@@ -3,6 +3,25 @@ const regName = document.getElementById("regName");
 const regEmail = document.getElementById("regEmail");
 const regPassword = document.getElementById("regPassword");
 const btn = document.getElementById("register");
+const loginBtn = document.getElementById("login");
+
+loginBtn.addEventListener("click",async ()=>{
+    const response = await fetch(`${api}/students/login`,{
+        method: "POST",
+        headers: {
+            "Content-Type" : "application/json"
+        },
+        body: JSON.stringify({
+            email: loginEmail.value,
+            password: loginPassword.value
+        })
+    })
+
+    const data = await response.json();
+    localStorage.setItem("studentId",data.email);
+    console.log(data);
+    showCourses();
+})
 
 btn.addEventListener('click',async ()=>{
     const response = await fetch(`${api}/students/register`,{
@@ -21,6 +40,35 @@ btn.addEventListener('click',async ()=>{
     console.log(data);
 });
 
+async function loadCourses() {
+    const response = await fetch(`${api}/course/all`,{
+        method: "GET",
+        headers: {
+            "Content-Type" : "application/json"
+        }
+    })
+
+    const data = await response.json();
+    console.log(data);
+
+    data.forEach(element => {
+        const row = document.createElement("tr");
+        const table = document.getElementById("courseTable");
+
+        row.innerHTML += `
+        <td>${element.name}</td>
+        <td>${element.instructor}</td>
+        <td>${element.duration}</td>
+        <td>${element.status}</td>
+        `
+        table.appendChild(row);
+    });
+    
+}
+
+if(localStorage.getItem("studentID")){
+    showCourses();
+}
 
 
 
@@ -28,6 +76,7 @@ function showCourses() {
     authSection.style.display = "none";
     courseSection.style.display = "block";
     logoutBtn.style.display = "inline";
+    loadCourses();
 }
 
 function showRegister() {
