@@ -5,6 +5,9 @@ const regPassword = document.getElementById("regPassword");
 const btn = document.getElementById("register");
 const loginBtn = document.getElementById("login");
 
+let studentID = localStorage.getItem("studentId");
+console.log(studentID);
+
 loginBtn.addEventListener("click",async ()=>{
     const response = await fetch(`${api}/students/login`,{
         method: "POST",
@@ -60,13 +63,33 @@ async function loadCourses() {
         <td>${element.instructor}</td>
         <td>${element.duration}</td>
         <td>${element.status}</td>
+        <td>
+        <button onclick="enrollment(${element.id})">Enroll</button>
+        </td>
         `
         table.appendChild(row);
     });
+}
+
+async function enrollment(courseId) {
+    const response = await fetch(`${api}/enrollment/create`,{
+        method: "POST",
+        headers: {
+            "Content-Type" : "application/json"
+        },
+        body: JSON.stringify({
+            studentEmail: studentID,
+            courseId: courseId
+        })
+    })
+
+    const data = await response.json();
+    console.log(data);
+
     
 }
 
-if(localStorage.getItem("studentID")){
+if(studentID){
     showCourses();
 }
 
